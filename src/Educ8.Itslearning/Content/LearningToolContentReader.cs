@@ -138,7 +138,7 @@ public sealed class LearningToolContentReader : ICourseFileSource, IDisposable
     }
 
     /// <summary>A file name safe to create locally: no directories, no invalid characters.</summary>
-    internal static string SafeFileName(string? name, int elementId)
+    public static string SafeFileName(string? name, int elementId)
     {
         var bare = Path.GetFileName((name ?? "").Replace('\\', '/'));
         var invalid = Path.GetInvalidFileNameChars();

@@ -123,6 +123,11 @@ public sealed class PlanItemViewModel
         WhenText = whenText;
         Material = materials?.Items.Select(r => navigator.Item(ElementRef.From(r))).ToList() ?? [];
         EmptyText = Material.Count == 0 ? Strings.EventNoMaterial : null;
+        var items = materials?.Items.ToList() ?? [];
+        DownloadSource = items.Count == 0 ? null : new(name, async (d, dir, ct) =>
+        {
+            foreach (var r in items) await d.AddAsync(r, dir, ct);
+        });
     }
 
     public string Name { get; }
@@ -133,4 +138,7 @@ public sealed class PlanItemViewModel
     public string DescriptionText { get; }
     public IReadOnlyList<MaterialItemViewModel> Material { get; }
     public string? EmptyText { get; }
+
+    /// <summary>The plan's material for "Download all" (into a folder named after the plan); null without material.</summary>
+    public DownloadSource? DownloadSource { get; }
 }

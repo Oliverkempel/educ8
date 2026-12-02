@@ -153,7 +153,7 @@ Caveats: this is **web scraping of undocumented pages**, so it may break with it
 ## Instant messages (2026-11-21)
 
 - The OAuth token works for `instantmessages/*` (the help pages mention an "InstantMessage" scope). `permissions/v1` for a student: can access, reply, star, share and report; no broadcast or send-as-individual.
-- `messagethreads/v4?pageSize=&fromSortIndex=` returns `{Threads: EntityList<Thread>, HasMore}`, sorted by `SortIndex` descending. Types seen: `Group`, `OneToOne`, `Collaboration`. Most of a student's threads are teacher/faculty broadcasts with `OnlyThreadAdminCanSendToThread: true`. Each thread carries `LastMessage`, `Participants`, `LastReadInstantMessageId` (unread = last message id > this).
+- `messagethreads/v4?pageSize=&fromSortIndex=` returns `{Threads: EntityList<Thread>, HasMore}`, sorted by `SortIndex` descending. Types seen: `Group`, `OneToOne`, `Collaboration`. Most of a student's threads are teacher/faculty broadcasts with `OnlyThreadAdminCanSendToThread: true`. Each thread carries `LastMessage`, `Participants`, `LastReadInstantMessageId` (unread = last message id > this). It is **null** for a conversation the user never opened (seen 2026-11-24), so treat null as 0.
 - `messagethreads/{id}/messages/v3?pageSize=&fromId=` returns `{Messages: EntityList<Message>, HasMore}`, **newest first**. `Text` is plain text (26 messages, no HTML). No attachments in the test account, so the `AttachmentUrl` format is unknown.
 - `recipients/search/v1?searchText=` returns up to 100 persons (`TypeName`, `Id`, `Label`, `Organization`, `CanReceive`).
 - Not tried live (they write): `updatelastread` (no unread threads at the time) and `POST instantmessages/v2`.

@@ -14,7 +14,9 @@ namespace Educ8.Documents;
 public static partial class HtmlToRichText
 {
     private const int MaxTableColumns = 6;
-    private static readonly HtmlParser Parser = new();
+    // A new parser per call: AngleSharp parsers aren't thread-safe. A shared one registers every parsed <iframe> as a child
+    // context in its BrowsingContext's plain Dictionary, so concurrent parses throw or corrupt it (seen as flaky tests).
+    private static HtmlParser Parser => new();
 
     public static RichDocument Convert(string? html, Uri? baseUri = null)
     {

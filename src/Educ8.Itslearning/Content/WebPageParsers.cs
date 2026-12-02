@@ -9,7 +9,9 @@ namespace Educ8.Itslearning.Content;
 /// </summary>
 public static class WebPageParsers
 {
-    private static readonly HtmlParser Parser = new();
+    // A new parser per call: AngleSharp parsers aren't thread-safe. A shared one registers every parsed <iframe> as a child
+    // context in its BrowsingContext's plain Dictionary, so concurrent parses throw or corrupt it (seen as flaky tests).
+    private static HtmlParser Parser => new();
 
     /// <summary>
     /// From <c>ViewLearningToolElement.aspx</c>: the signed iframe URL of the tool showing the element

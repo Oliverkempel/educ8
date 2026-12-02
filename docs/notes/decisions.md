@@ -2,6 +2,34 @@
 
 Newest first. Each entry: date, decision, why.
 
+## 2026-12-02 — Desktop: "Download all", sharing MCP's downloader
+
+- The Resources tab, folder pages and lesson plans get "Download all" into a folder the user picks. Pages, links and tests are left out: they aren't files, and the app opens them itself (MCP saves them as Markdown because a model needs text).
+- The recursive download (folders mirrored, assignments with their files, staging, never overwriting) moved from MCP's `download_course_files` into `Educ8.Itslearning` (`CourseDownload`), so both use one tested implementation. MCP adds its Markdown files through a `Handle` hook.
+- It lists everything first, then downloads, so the progress line is determinate ("Downloading 3 of 12 files"), as the user wanted for single files.
+
+## 2026-12-02 — Desktop calendar: weeks start on Monday
+
+- The calendar and its date picker always start weeks on Monday, also on Sunday-first locales such as en_US (the user's choice). It matches the ISO week number in the title, which already assumed Monday.
+- `Gtk.Calendar` takes its first weekday from the C `LC_TIME` locale when it's created and has no setting for it, so the GTK view creates it under a Monday-first variant of the same language (`AppCulture.MondayFirstTimeLocale`: en → en_GB, es → es_ES, fr → fr_FR, pt → pt_PT), then restores the locale. Names stay in the user's language. Other Sunday-first languages, and systems without that locale installed, keep the system's picker.
+
+## 2026-11-24 — A new AngleSharp parser per parse, never a shared one
+
+- `WebPageParsers` and the `Educ8.Documents` HTML converters create an `HtmlParser` per call instead of keeping one in a static field. An AngleSharp parser isn't thread-safe: every `<iframe>` it parses registers a child browsing context in a plain `Dictionary` on the parser's context, so concurrent parses (parallel tests, concurrent MCP requests) can corrupt it and throw. This caused the flaky `WebContentTests`. A parser costs about 6 µs to create; a page takes about 350 µs to parse.
+
+## 2026-11-24 — MCP: what the desktop app can do
+
+- The MCP server catches up with the app: messages (`list_conversations`, `read_conversation`, `find_message_recipients`), every lesson plan of a course (`list_course_plans`), and as write tools `send_message`, `mark_conversations_read` and `mark_notifications_read`.
+- Reading a conversation never marks it read: a read tool must not change itslearning, and the user may want to see it as unread in itslearning. Marking read is an explicit write tool.
+- Sending a message is a write tool like `submit_assignment` (behind `AllowWriteActions`, preview first). The preview names the recipients by name so the user can check who gets it.
+- Not added: hand-in already existed (`submit_assignment`); opening files in the user's apps is the model's own business once `download_course_files` has saved them.
+
+## 2026-11-24 — MCP: download course files to disk
+
+- New tool `download_course_files`: the model can download any course material as real files (folders and whole courses recursively, pages and links as Markdown, assignments with their files) and work with them with its own tools. The user wanted the model to be able to download everything it wants and use it as it wants, and chose that **the model picks the target folder** (default `~/Downloads/Educ8`).
+- Guards kept even so: absolute paths only, no hidden folders, sanitised names, no overwriting (numbered names; identical files kept). It writes only to the user's disk, never to itslearning, so it's annotated `ReadOnly = false, Destructive = false` and isn't behind `AllowWriteActions`. It can still be turned off on the app's MCP page like any tool.
+- Details: [../design/v1-study-assistant-plan.md](../design/v1-study-assistant-plan.md) ("Downloads").
+
 ## 2026-11-21 — Desktop app: course elements as modules, native rich text, hand-in
 
 - **Modules:** course elements open through one module per kind (`src/Educ8.App.Core/Elements/`), matched on element type + learning tool id, with the browser as the built-in fallback. A new itslearning tool is supported by adding a module; nothing else changes. Details: `docs/design/desktop-app-plan.md` ("Course elements in the app").

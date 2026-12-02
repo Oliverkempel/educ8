@@ -135,7 +135,7 @@ public sealed class ScheduleAndUpdatesToolTests : IAsyncLifetime
         var (text, isError) = await Call("whats_new", new());
 
         Assert.False(isError, text);
-        Assert.Contains("- Tue 2026-11-17 21:53 · Assessment is available for MVP **(unread)** · element 2363975 · read_material", text);
+        Assert.Contains("- Tue 2026-11-17 21:53 · Assessment is available for MVP **(unread)** · notification 21 · element 2363975 · read_material", text);
         Assert.DoesNotContain("New announcement available in OSDS", text); // bell duplicate of the stream announcement dropped
         Assert.Contains("#### Wed 2026-11-18\n\n- 10:00 · Web (course 11) · Teacher added Intro in Web · Page · element 55 · read", text);
         Assert.Contains("**Announcement** by Teacher T: Evaluation has started (2 comments)", text);

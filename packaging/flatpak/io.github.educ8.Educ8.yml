@@ -18,6 +18,8 @@ finish-args:
   - --device=dri
   # Shared with an educ8-mcp started outside the sandbox (login, MCP settings and activity). See Educ8Paths.DataDirectoryFor.
   - --filesystem=xdg-data/Educ8:create
+  # educ8-mcp's download_course_files saves into the Downloads folder by default (other folders need more access).
+  - --filesystem=xdg-download
 modules:
   - name: educ8
     buildsystem: simple

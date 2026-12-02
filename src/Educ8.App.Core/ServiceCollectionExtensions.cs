@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<CourseCatalog>();
         services.AddSingleton<Services.AppPreferences>();
         services.AddSingleton<Services.MaterialFiles>();
+        services.AddSingleton<BulkDownloads>();
         // Course elements: one module per kind, first match wins; elements no module handles open in the browser.
         services.AddElementModule<Elements.FolderModule>();
         services.AddElementModule<Elements.FileModule>();

@@ -29,6 +29,20 @@ public class WebPageParserTests
     }
 
     [Fact]
+    public void Parses_pages_with_iframes_concurrently()
+    {
+        // Each <iframe> becomes a child browsing context of the parser's context. A parser shared between threads
+        // corrupts that registry (this made the view-page tests flaky). Differently named frames make the race likely.
+        static string ViewPage(int n) => "<html><body>"
+            + string.Concat(Enumerable.Range(0, 50).Select(i => $"<iframe name='p{n}f{i}' src='/f{i}'></iframe>"))
+            + "<iframe id='ctl00_ContentPlaceHolder_ExtensionIframe' src='/LoginSSO.aspx?ElementId=1'></iframe></body></html>";
+        var site = new Uri("https://school.itslearning.com/");
+
+        Parallel.For(0, 500, new ParallelOptions { MaxDegreeOfParallelism = 8 }, n =>
+            Assert.Equal("/LoginSSO.aspx", WebPageParsers.ExtensionIframeUrl(ViewPage(n), site)?.AbsolutePath));
+    }
+
+    [Fact]
     public void Parses_page_blocks()
     {
         var page = WebPageParsers.Page(Fixtures.Read("page_guides_2262797.html"));

@@ -12,14 +12,14 @@ using Educ8.Itslearning.Models;
 namespace Educ8.App.Core.ViewModels;
 
 /// <summary>Creates course pages and their parts. Element rows come from the <see cref="ElementNavigator"/>, which decides how they open.</summary>
-public sealed class CoursePageFactory(Func<ItslearningClient> client, TimeProvider time, IOpenUrl openUrl, ElementNavigator navigator)
+public sealed class CoursePageFactory(Func<ItslearningClient> client, TimeProvider time, IOpenUrl openUrl, ElementNavigator navigator, BulkDownloads downloads)
 {
-    public CourseViewModel Course(int courseId, string title, string code, Uri? url) => new(client, time, openUrl, navigator, courseId, title, code, url);
+    public CourseViewModel Course(int courseId, string title, string code, Uri? url) => new(client, time, openUrl, navigator, downloads.Create(), courseId, title, code, url);
 
     public CoursePlansViewModel Plans(int courseId) => new(client, time, navigator, courseId);
 
     public PlanPageViewModel PlanPage(int courseId, string courseTitle, PlanItemViewModel plan, Action openCourse) =>
-        new(courseId, courseTitle, plan, openCourse);
+        new(courseId, courseTitle, plan, openCourse, downloads.Create());
 
     /// <summary>
     /// The course's plans that run today (local date): a single-day plan dated today, or a period that includes today. With
@@ -32,7 +32,7 @@ public sealed class CoursePageFactory(Func<ItslearningClient> client, TimeProvid
         var zone = time.LocalTimeZone;
         var today = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, zone).DateTime);
         // The planner returns plans overlapping the window; tomorrow as the end so plans later today are included.
-        var plans = (await c.GetCoursePlansAsync(courseId, today, today.AddDays(1), ct)).Where(p => RunsOn(p, today, zone)).ToList();
+        var plans = await c.GetCurrentPlansAsync(courseId, today, zone, ct);
         if (plans.Count == 0) return [];
         IReadOnlyList<CourseTopic>? topics;
         try { topics = await c.GetCourseTopicsAsync(courseId, ct); }
@@ -43,15 +43,6 @@ public sealed class CoursePageFactory(Func<ItslearningClient> client, TimeProvid
             materials.GetValueOrDefault(p.PlanId), Texts.Span(p.Start, p.Stop, now, zone), navigator)).ToList();
     }
 
-    /// <summary>True if the plan has a date and <paramref name="day"/> falls within it. An end at midnight belongs to the day before.</summary>
-    internal static bool RunsOn(PlanPreview p, DateOnly day, TimeZoneInfo zone)
-    {
-        if (p.Start is not { } start) return false;
-        var first = TimeZoneInfo.ConvertTime(start, zone);
-        var last = p.Stop is { } stop && stop > start ? TimeZoneInfo.ConvertTime(stop, zone) : first;
-        if (last > first && last.TimeOfDay == TimeSpan.Zero) last = last.AddTicks(-1);
-        return DateOnly.FromDateTime(first.DateTime) <= day && day <= DateOnly.FromDateTime(last.DateTime);
-    }
 
     internal MaterialItemViewModel Item(CourseResource r, string? detail = null) => navigator.Item(ElementRef.From(r), detail);
 }
@@ -138,7 +129,7 @@ public sealed partial class CourseViewModel : ObservableObject
     private bool _loaded;
 
     internal CourseViewModel(Func<ItslearningClient> client, TimeProvider time, IOpenUrl openUrl, ElementNavigator navigator,
-        int courseId, string title, string code, Uri? url)
+        BulkDownloadViewModel download, int courseId, string title, string code, Uri? url)
     {
         _client = client;
         _time = time;
@@ -148,7 +139,8 @@ public sealed partial class CourseViewModel : ObservableObject
         Title = title;
         Subtitle = code;
         Url = url;
-        Resources = FolderViewModel.CourseRoot(navigator, courseId, url);
+        Download = download;
+        Resources = FolderViewModel.CourseRoot(navigator, courseId, url, title, download);
         AllPlans = new CoursePlansViewModel(client, time, navigator, courseId);
     }
 
@@ -164,6 +156,9 @@ public sealed partial class CourseViewModel : ObservableObject
 
     /// <summary>Every plan in the course, by topic. Call its <see cref="CoursePlansViewModel.EnsureLoadedAsync"/> when the tab is shown.</summary>
     public CoursePlansViewModel AllPlans { get; }
+
+    /// <summary>"Download all" on this course page: the Resources tab and each plan's material (one download at a time).</summary>
+    public BulkDownloadViewModel Download { get; }
 
     /// <summary>The course's top-level folder. Call its <see cref="FolderViewModel.EnsureLoadedAsync"/> when the tab is shown.</summary>
     public FolderViewModel Resources { get; }
@@ -334,9 +329,10 @@ public sealed partial class PlanPageViewModel
 {
     private readonly Action _openCourse;
 
-    internal PlanPageViewModel(int courseId, string courseTitle, PlanItemViewModel plan, Action openCourse)
+    internal PlanPageViewModel(int courseId, string courseTitle, PlanItemViewModel plan, Action openCourse, BulkDownloadViewModel download)
     {
         _openCourse = openCourse;
+        Download = download;
         CourseId = courseId;
         CourseTitle = courseTitle;
         Plan = plan;
@@ -345,6 +341,9 @@ public sealed partial class PlanPageViewModel
     public int CourseId { get; }
     public string CourseTitle { get; }
     public PlanItemViewModel Plan { get; }
+
+    /// <summary>"Download all" for the plan's material.</summary>
+    public BulkDownloadViewModel Download { get; }
 
     /// <summary>Opens the plan's course page.</summary>
     [RelayCommand]

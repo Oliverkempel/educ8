@@ -10,7 +10,7 @@ public class CourseViewModelTests
     private const string File72 = """{"ElementId":72,"ElementType":"LearningToolElement","LearningToolId":5009,"Title":"slides.pdf","CourseId":10,"Url":"https://school.itslearning.com/main.aspx?ElementID=72","Active":true}""";
 
     /// <summary>Course 10 with one item in each overview section and a two-level folder tree. Clock: Wed 2026-11-18 12:00 UTC.</summary>
-    private static AppTestHost Host(Func<string, HttpResponseMessage?>? overrides = null)
+    internal static AppTestHost Host(Func<string, HttpResponseMessage?>? overrides = null)
     {
         var h = new AppTestHost();
         h.T.SignedIn();
@@ -58,7 +58,7 @@ public class CourseViewModelTests
         return h;
     }
 
-    private static async Task<CourseViewModel> OpenCourse(AppTestHost h)
+    internal static async Task<CourseViewModel> OpenCourse(AppTestHost h)
     {
         await h.Courses.EnsureLoadedAsync();
         CourseViewModel? opened = null;

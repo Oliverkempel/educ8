@@ -12,4 +12,18 @@ public class HtmlToTextTests
     [InlineData("<script>x()</script>ok", "ok")]
     [InlineData(null, "")]
     public void Converts(string? html, string expected) => Assert.Equal(expected, HtmlToText.Convert(html));
+
+    [Fact]
+    public void Converts_html_with_iframes_concurrently()
+    {
+        // A parser shared between threads corrupts its frame registry on concurrent <iframe> parses (see WebPageParsers).
+        static string Html(int n) => string.Concat(Enumerable.Range(0, 50).Select(i => $"<iframe name='p{n}f{i}'></iframe>")) + "<p>Text</p>";
+
+        Parallel.For(0, 500, new ParallelOptions { MaxDegreeOfParallelism = 8 }, n =>
+        {
+            Assert.Equal("Text", HtmlToText.Convert(Html(n)));
+            Assert.Equal("Text", HtmlToMarkdown.Convert(Html(n)));
+            Assert.NotNull(HtmlToRichText.Convert(Html(n)));
+        });
+    }
 }

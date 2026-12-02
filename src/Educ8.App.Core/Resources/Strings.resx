@@ -64,6 +64,18 @@
   <data name="OpenFileFailed" xml:space="preserve"><value>Couldn't download the file ({0}). Opened it in itslearning instead.</value></data>
   <data name="Downloading" xml:space="preserve"><value>Downloading…</value></data>
   <data name="CancelDownload" xml:space="preserve"><value>Cancel download</value></data>
+  <data name="DownloadAll" xml:space="preserve"><value>Download all…</value></data>
+  <data name="DownloadChooseFolder" xml:space="preserve"><value>Choose where to download</value></data>
+  <data name="DownloadFinding" xml:space="preserve"><value>Finding files…</value></data>
+  <data name="DownloadProgress" xml:space="preserve"><value>Downloading {0} of {1} files</value></data>
+  <data name="DownloadDone" xml:space="preserve"><value>Downloaded {0} files to {1}</value></data>
+  <data name="DownloadDoneOne" xml:space="preserve"><value>Downloaded {0} file to {1}</value></data>
+  <data name="DownloadNothing" xml:space="preserve"><value>No files to download here</value></data>
+  <data name="DownloadLeftOut" xml:space="preserve"><value>{0} left out (pages, links, tests)</value></data>
+  <data name="DownloadSomeFailed" xml:space="preserve"><value>{0} failed</value></data>
+  <data name="DownloadFailed" xml:space="preserve"><value>Couldn't download: {0}</value></data>
+  <data name="DownloadStopped" xml:space="preserve"><value>Download stopped · {0} files saved</value></data>
+  <data name="OpenFolder" xml:space="preserve"><value>Open folder</value></data>
   <data name="ContentVideo" xml:space="preserve"><value>Video</value></data>
   <data name="ContentAudio" xml:space="preserve"><value>Audio</value></data>
   <data name="ContentEmbed" xml:space="preserve"><value>Embedded content</value></data>

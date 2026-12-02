@@ -25,7 +25,12 @@ internal static class ElementPages
     /// The frame every element page shares: header (title and kind, "Open in itslearning", refresh) and the loading / message /
     /// content states. Starts loading the view model.
     /// </summary>
-    public static Adw.NavigationPage Scaffold(ElementPageViewModel vm, Widget content, params Widget[] headerExtras)
+    public static Adw.NavigationPage Scaffold(ElementPageViewModel vm, Widget content, params Widget[] headerExtras) =>
+        Scaffold(vm, content, null, headerExtras);
+
+    /// <summary>As above, with "Download all"'s banner and result toasts when <paramref name="download"/> is given.</summary>
+    public static Adw.NavigationPage Scaffold(ElementPageViewModel vm, Widget content, Core.ViewModels.BulkDownloadViewModel? download,
+        params Widget[] headerExtras)
     {
         var web = IconButton(Icons.Name(Core.Presentation.AppIcon.OpenExternal), Strings.OpenInItslearning);
         Bind.Command(web, vm.OpenInItslearningCommand);
@@ -40,7 +45,8 @@ internal static class ElementPages
 
         var toolbar = Adw.ToolbarView.New();
         toolbar.AddTopBar(header);
-        toolbar.SetContent(States(vm, content));
+        if (download is null) toolbar.SetContent(States(vm, content));
+        else DownloadAll.Attach(toolbar, States(vm, content), download);
 
         var page = Adw.NavigationPage.New(toolbar, vm.Title);
         _ = vm.EnsureLoadedAsync();

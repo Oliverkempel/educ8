@@ -192,7 +192,7 @@ public sealed partial class ThreadItemViewModel : ObservableObject
             TimeText = last.Created is { } created ? Texts.Date(created, now, zone) : "";
         }
         IsUnread = t.IsUnread;
-        LastReadId = t.LastReadInstantMessageId;
+        LastReadId = t.LastReadInstantMessageId ?? 0;
         CanReply = t.CanReply;
         Icon = t.Participants.Count > 2 || t.Type is "Group" or "Course" or "Project" or "Collaboration" ? AppIcon.Group : AppIcon.Person;
     }

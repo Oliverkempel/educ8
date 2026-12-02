@@ -207,12 +207,8 @@ public sealed partial class CalendarViewModel : ObservableObject
         EmptyText = Days.All(d => d.Events.Count == 0) ? Strings.NoEventsThisWeek : null;
     }
 
-    internal static DateOnly StartOfWeek(DateOnly date)
-    {
-        var first = CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
-        var diff = ((int)date.DayOfWeek - (int)first + 7) % 7;
-        return date.AddDays(-diff);
-    }
+    /// <summary>Weeks always start on Monday, whatever the locale (the user's choice), matching the ISO week number in the title.</summary>
+    internal static DateOnly StartOfWeek(DateOnly date) => date.AddDays(-(((int)date.DayOfWeek + 6) % 7));
 
     private static DateTimeOffset AtMidnight(DateOnly day, TimeZoneInfo zone)
     {

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using Educ8.App.Core.Resources;
+using Educ8.App.Core.ViewModels;
 
 namespace Educ8.App.Core.Elements;
 
@@ -9,16 +10,23 @@ namespace Educ8.App.Core.Elements;
 /// </summary>
 public sealed class FolderViewModel : ElementPageViewModel
 {
-    internal FolderViewModel(ElementNavigator navigator, ElementRef element, int courseId, int? folderId)
+    internal FolderViewModel(ElementNavigator navigator, ElementRef element, int courseId, int? folderId, BulkDownloadViewModel download,
+        string? downloadName = null)
         : base(element, navigator)
     {
         CourseId = courseId;
         FolderId = folderId;
+        Download = download;
+        DownloadSource = new(downloadName ?? element.Title, (d, dir, ct) => d.AddFolderAsync(courseId, folderId, dir, ct));
     }
 
-    /// <summary>The top level of a course's resources (the course page's Resources tab).</summary>
-    internal static FolderViewModel CourseRoot(ElementNavigator navigator, int courseId, Uri? courseUrl) =>
-        new(navigator, new ElementRef(0, Strings.CourseResources, "Folder", 0, courseId, courseUrl), courseId, null);
+    /// <summary>The top level of a course's resources (the course page's Resources tab), downloaded into a folder named after the course.</summary>
+    internal static FolderViewModel CourseRoot(ElementNavigator navigator, int courseId, Uri? courseUrl, string courseTitle, BulkDownloadViewModel download) =>
+        new(navigator, new ElementRef(0, Strings.CourseResources, "Folder", 0, courseId, courseUrl), courseId, null, download, courseTitle);
+
+    /// <summary>"Download all": this folder with its subfolders, into a folder the user picks.</summary>
+    public BulkDownloadViewModel Download { get; }
+    public DownloadSource DownloadSource { get; }
 
     public int CourseId { get; }
 

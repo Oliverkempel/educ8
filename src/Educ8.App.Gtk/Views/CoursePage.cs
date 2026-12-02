@@ -20,7 +20,7 @@ internal static class CoursePage
         // Material rows open through their element modules (folders and pages in the app, files in the default app, …).
         Func<MaterialItemViewModel, Widget> material = MaterialRows.Row;
         stack.AddTitledWithIcon(Overview(vm, material), "overview", vm.OverviewTitle, "view-list-symbolic");
-        stack.AddTitledWithIcon(AllPlans(vm.AllPlans, material), "plans", vm.AllPlans.Title, Icons.Name(AppIcon.LearningPath));
+        stack.AddTitledWithIcon(AllPlans(vm.AllPlans, material, vm.Download), "plans", vm.AllPlans.Title, Icons.Name(AppIcon.LearningPath));
         stack.AddTitledWithIcon(Elements.FolderPage.Content(vm.Resources), "resources", vm.Resources.Title, Icons.Name(AppIcon.Folder));
         // Tabs other than the overview load the first time they're shown.
         stack.OnNotify += (sender, e) =>
@@ -43,18 +43,26 @@ internal static class CoursePage
         Bind.Command(refresh, vm.RefreshCommand);
         var web = IconButton(Icons.Name(AppIcon.OpenExternal), Strings.OpenInItslearning);
         Bind.Command(web, vm.OpenInItslearningCommand);
+        // "Download all" in the header for the Resources tab; plans have their own button on each plan.
+        var download = DownloadAll.Button(vm.Download, () => vm.Resources.DownloadSource);
+        download.SetVisible(false);
+        stack.OnNotify += (sender, e) =>
+        {
+            if (e.Pspec.GetName() == "visible-child-name") download.SetVisible(stack.GetVisibleChildName() == "resources");
+        };
 
         var header = Adw.HeaderBar.New();
         header.SetTitleWidget(HBox(0, switcher, narrowTitle));
         header.PackEnd(refresh);
         header.PackEnd(web);
+        header.PackEnd(download);
 
         var bottom = Adw.ViewSwitcherBar.New();
         bottom.SetStack(stack);
 
         var toolbar = Adw.ToolbarView.New();
         toolbar.AddTopBar(header);
-        toolbar.SetContent(stack);
+        DownloadAll.Attach(toolbar, stack, vm.Download);
         toolbar.AddBottomBar(bottom);
 
         // Narrow: the tabs move to a bar at the bottom and the header shows the course title (the stock libadwaita pattern).
@@ -101,7 +109,7 @@ internal static class CoursePage
             row.AddRow(text);
             return row;
         });
-        var plans = Section(vm.Plans, p => PlanRow(p, material));
+        var plans = Section(vm.Plans, p => PlanRow(p, material, vm.Download));
         var tasks = Section(vm.Tasks, material);
         var changes = Section(vm.Changes, material);
 
@@ -114,7 +122,7 @@ internal static class CoursePage
     }
 
     /// <summary>The Plans tab: every plan in course order, each an expander with its material.</summary>
-    private static Widget AllPlans(CoursePlansViewModel vm, Func<MaterialItemViewModel, Widget> material)
+    private static Widget AllPlans(CoursePlansViewModel vm, Func<MaterialItemViewModel, Widget> material, BulkDownloadViewModel download)
     {
         var list = ListBox.New();
         list.AddCssClass("boxed-list");
@@ -123,7 +131,7 @@ internal static class CoursePage
         Bind.Collection(vm.Plans, () =>
         {
             list.RemoveAll();
-            foreach (var plan in vm.Plans) list.Append(PlanRow(plan, material));
+            foreach (var plan in vm.Plans) list.Append(PlanRow(plan, material, download));
         });
         var groups = VBox(0, list);
         groups.SetMarginTop(24);
@@ -147,12 +155,13 @@ internal static class CoursePage
         return states;
     }
 
-    private static Adw.ExpanderRow PlanRow(PlanItemViewModel p, Func<MaterialItemViewModel, Widget> material)
+    private static Adw.ExpanderRow PlanRow(PlanItemViewModel p, Func<MaterialItemViewModel, Widget> material, BulkDownloadViewModel download)
     {
         var row = Adw.ExpanderRow.New();
         row.SetUseMarkup(false);
         row.SetTitle(p.Name);
         row.SetSubtitle(p.WhenText);
+        if (p.DownloadSource is not null) row.AddSuffix(DownloadAll.Button(download, () => p.DownloadSource));
         var description = string.Join("\n\n", new[] { p.TopicText, p.DescriptionText }.Where(s => s.Length > 0));
         if (description.Length > 0)
         {

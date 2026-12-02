@@ -53,6 +53,17 @@ public class AppCultureTests
     }
 
     [Fact]
+    public void Date_picker_gets_a_monday_first_locale_only_when_needed()
+    {
+        Assert.Equal("en_GB.UTF-8", AppCulture.MondayFirstTimeLocale(Env(("LANG", "en_US.UTF-8"))));
+        Assert.Equal("en_GB.UTF-8", AppCulture.MondayFirstTimeLocale(Env(("LANG", "da_DK.UTF-8"), ("LC_TIME", "en_US.UTF-8"))));
+        Assert.Null(AppCulture.MondayFirstTimeLocale(Env(("LANG", "en_US.UTF-8"), ("LC_TIME", "da_DK.UTF-8")))); // already Monday
+        Assert.Null(AppCulture.MondayFirstTimeLocale(Env(("LC_ALL", "en_GB.UTF-8"), ("LC_TIME", "en_US.UTF-8"))));
+        Assert.Null(AppCulture.MondayFirstTimeLocale(Env(("LANG", "ja_JP.UTF-8")))); // no Monday-first variant
+        Assert.Null(AppCulture.MondayFirstTimeLocale(Env(("LANG", "C"))));
+    }
+
+    [Fact]
     public void Day_follows_the_cultures_order()
     {
         var before = CultureInfo.CurrentCulture;

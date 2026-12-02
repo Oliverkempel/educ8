@@ -29,3 +29,9 @@ public interface IPickSaveLocation
 {
     Task<string?> PickSaveLocationAsync(string suggestedName, CancellationToken ct = default);
 }
+
+/// <summary>Asks the user to choose a folder (the platform's folder dialog, starting in their Downloads folder). Null when they cancel.</summary>
+public interface IPickFolder
+{
+    Task<string?> PickFolderAsync(string title, CancellationToken ct = default);
+}

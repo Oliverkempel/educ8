@@ -19,7 +19,8 @@ public sealed record MessageThread
     public InstantMessage? LastMessage { get; init; }
     public IReadOnlyList<ThreadParticipant> Participants { get; init => field = value ?? []; } = [];
     public int ParticipantsCount { get; init; }
-    public long LastReadInstantMessageId { get; init; }
+    /// <summary>The newest message the user has read; null for a conversation never opened (live 2026-11-24).</summary>
+    public long? LastReadInstantMessageId { get; init; }
     public long SortIndex { get; init; }
 
     /// <summary>Teacher broadcasts: only the thread's administrators may write.</summary>
@@ -31,7 +32,7 @@ public sealed record MessageThread
     public bool IsBlocked { get; init; }
 
     /// <summary>True when the newest message is newer than the user's last read one.</summary>
-    public bool IsUnread => LastMessage is { } m && m.MessageId > LastReadInstantMessageId;
+    public bool IsUnread => LastMessage is { } m && m.MessageId > (LastReadInstantMessageId ?? 0);
 
     /// <summary>Whether the user can write in this thread.</summary>
     public bool CanReply => !IsBlocked && HasActiveParticipants && (!OnlyThreadAdminCanSendToThread || IsThreadAdministrator);

@@ -41,7 +41,8 @@ apps:
     plugs: [network, educ8-data]
   educ8-mcp:
     command: app/educ8-mcp
-    plugs: [network, educ8-data]
+    # home: download_course_files saves into non-hidden folders of the user's home (Downloads/Educ8 by default).
+    plugs: [network, educ8-data, home]
 
 parts:
   educ8:

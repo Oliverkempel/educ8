@@ -3,7 +3,7 @@
 A native desktop app and an MCP server for the itslearning learning platform.
 
 - **Desktop app** (Linux, GTK 4 + libadwaita): your courses, course pages with plans and resources, a week calendar with lesson plans and material. Files open in your default apps.
-- **MCP server** (`educ8-mcp`): lets AI assistants like Claude read your courses, material (PDF, Office files, images, …), schedule, assignments and what's new. It's read-only unless you allow changes.
+- **MCP server** (`educ8-mcp`): lets AI assistants like Claude read your courses, material (PDF, Office files, images, …), schedule, assignments, messages and what's new, and download course files to a folder on your computer to work with them. It changes nothing in itslearning unless you allow changes (hand in, send messages, mark as read).
 - Both share one login. The app's **MCP server** page shows which AI apps are connected, turns tools on and off, and lists recent tool calls.
 
 Windows and macOS apps are planned. The MCP server already runs on all three.

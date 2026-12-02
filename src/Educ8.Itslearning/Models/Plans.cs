@@ -40,6 +40,24 @@ public static class PlanLookups
     private const int MaxPlans = 15;
 
     /// <summary>
+    /// The course's plans that run on <paramref name="day"/> (local date): a single-day plan dated that day, or a period that
+    /// includes it. The planner returns plans overlapping a window; the next day is the window's end so plans later that day count.
+    /// </summary>
+    public static async Task<List<PlanPreview>> GetCurrentPlansAsync(this ItslearningClient client, int courseId, DateOnly day, TimeZoneInfo zone,
+        CancellationToken ct = default) =>
+        (await client.GetCoursePlansAsync(courseId, day, day.AddDays(1), ct).ConfigureAwait(false)).Where(p => RunsOn(p, day, zone)).ToList();
+
+    /// <summary>True if the plan has a date and <paramref name="day"/> falls within it. An end at midnight belongs to the day before.</summary>
+    public static bool RunsOn(PlanPreview p, DateOnly day, TimeZoneInfo zone)
+    {
+        if (p.Start is not { } start) return false;
+        var first = TimeZoneInfo.ConvertTime(start, zone);
+        var last = p.Stop is { } stop && stop > start ? TimeZoneInfo.ConvertTime(stop, zone) : first;
+        if (last > first && last.TimeOfDay == TimeSpan.Zero) last = last.AddTicks(-1);
+        return DateOnly.FromDateTime(first.DateTime) <= day && day <= DateOnly.FromDateTime(last.DateTime);
+    }
+
+    /// <summary>
     /// The material attached to each plan, read from the plan itself (<see cref="ItslearningClient.GetPlanAsync"/>).
     /// Plans that can't be read that way fall back to <see cref="FromTopicFoldersAsync"/>. Best effort: plans with neither are left out.
     /// </summary>

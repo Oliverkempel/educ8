@@ -20,6 +20,7 @@ internal static class Icons
         AppIcon.Embed => "application-x-addon-symbolic",
         AppIcon.Table => "x-office-spreadsheet-symbolic",
         AppIcon.CancelDownload => "process-stop-symbolic",
+        AppIcon.DownloadAll => "folder-download-symbolic",
         AppIcon.Notification => "preferences-system-notifications-symbolic",
         AppIcon.Messages => "mail-unread-symbolic",
         AppIcon.Person => "avatar-default-symbolic",

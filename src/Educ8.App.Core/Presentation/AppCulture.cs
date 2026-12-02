@@ -46,6 +46,26 @@ public static partial class AppCulture
         CultureInfo.CurrentCulture = culture;
     }
 
+    /// <summary>
+    /// The calendar always starts weeks on Monday (the user's choice). A platform date picker that takes its first weekday from
+    /// the system's time locale (GTK's <c>Gtk.Calendar</c> reads <c>LC_TIME</c>) can be created under the locale returned here:
+    /// a Monday-first variant of the same language ("en_US" → "en_GB.UTF-8"), so month and day names stay in that language.
+    /// Null when the locale already starts on Monday or has no such variant.
+    /// </summary>
+    public static string? MondayFirstTimeLocale(Func<string, string?> getEnv)
+    {
+        var locale = new[] { "LC_ALL", "LC_TIME", "LANG" }.Select(getEnv).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
+        if (FromPosix(locale) is not { } culture || culture.DateTimeFormat.FirstDayOfWeek == DayOfWeek.Monday) return null;
+        return culture.TwoLetterISOLanguageName switch
+        {
+            "en" => "en_GB.UTF-8",
+            "es" => "es_ES.UTF-8",
+            "fr" => "fr_FR.UTF-8",
+            "pt" => "pt_PT.UTF-8",
+            _ => null,
+        };
+    }
+
     /// <summary>Rewrites a time pattern for a 24-hour ("HH:mm") or 12-hour ("h:mm tt") clock, keeping its separators.</summary>
     internal static string Clock(string pattern, bool use24Hour)
     {

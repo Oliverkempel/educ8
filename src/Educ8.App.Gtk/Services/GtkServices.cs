@@ -84,6 +84,29 @@ internal sealed class GtkPickSaveLocation : IPickSaveLocation
     }
 }
 
+/// <summary>Lets the user choose a folder with GTK's folder dialog (portal aware), starting in their Downloads folder.</summary>
+internal sealed class GtkPickFolder : IPickFolder
+{
+    public global::Gtk.Window? Parent { get; set; }
+
+    public async Task<string?> PickFolderAsync(string title, CancellationToken ct = default)
+    {
+        var dialog = global::Gtk.FileDialog.New();
+        dialog.SetTitle(title);
+        dialog.SetModal(true);
+        if (GLib.Functions.GetUserSpecialDir(GLib.UserDirectory.DirectoryDownload) is { Length: > 0 } downloads && Directory.Exists(downloads))
+            dialog.SetInitialFolder(Gio.FileHelper.NewForPath(downloads));
+        try
+        {
+            return (await dialog.SelectFolderAsync(Parent))?.GetPath();
+        }
+        catch (GLib.GException)
+        {
+            return null; // dismissed
+        }
+    }
+}
+
 internal static class Launch
 {
     private static readonly bool DebugOn = Environment.GetEnvironmentVariable("EDUC8_DEBUG") is "1" or "true";

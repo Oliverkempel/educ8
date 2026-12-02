@@ -21,6 +21,7 @@ public enum AppIcon
     Embed,
     Table,
     CancelDownload,
+    DownloadAll,
     PreviousWeek,
     NextWeek,
     Today,

@@ -44,7 +44,8 @@ internal sealed class CalendarView
         }, nameof(CalendarViewModel.WeekStart));
 
         // Header bar: date picker, course filter, refresh
-        var calendar = global::Gtk.Calendar.New();
+        // Weeks start on Monday in the calendar, so also in the picker (it follows LC_TIME otherwise).
+        var calendar = TimeLocale.Under(AppCulture.MondayFirstTimeLocale(Environment.GetEnvironmentVariable), global::Gtk.Calendar.New);
         var popover = Popover.New();
         popover.SetChild(calendar);
         var pick = MenuButton.New();

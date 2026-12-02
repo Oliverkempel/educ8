@@ -14,6 +14,11 @@ public static class Educ8Paths
 
     public static string DefaultDataDirectory => DataDirectoryFor(Environment.GetEnvironmentVariable);
 
+    /// <summary>The user's real home folder, also inside a strict snap (where HOME points into the snap's own folder).</summary>
+    public static string UserHome => Environment.GetEnvironmentVariable("SNAP") is { Length: > 0 } && Environment.GetEnvironmentVariable("SNAP_REAL_HOME") is { Length: > 0 } real
+        ? real
+        : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
     /// <summary>
     /// <see cref="DataDirectoryEnvVar"/> if set. Inside a Flatpak or a strict snap, the real <c>~/.local/share/Educ8</c>:
     /// there <c>XDG_DATA_HOME</c> is the app's private <c>~/.var/app/…</c>, and the sandboxed app must share its login and

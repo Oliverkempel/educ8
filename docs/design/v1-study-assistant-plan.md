@@ -106,6 +106,22 @@ Solution layout from [architecture.md](architecture.md) (desktop-ready); stdio h
 - REST covers the details, the answer and the files. Status, score and feedback come from the **assignment web view** (`assignment.itslearning.com/view.aspx`, via the SSO chain), because REST doesn't return them to students. If the web view fails, the rest is still shown, with a note.
 
 
+### Downloads ✅ done 2026-11-24
+- `download_course_files(elementIds?, courseId?, targetFolder?, includePages=true, maxItems=300)`: saves the real files to the user's disk and returns their local paths, so the model can use them with its own tools (open, unzip, run, convert). Folders, learning paths and whole courses are walked recursively, mirroring itslearning's folders under `<targetFolder>/<course title>/`. Files as-is (no size cap, streamed); pages and links as Markdown; an assignment as a folder with `assignment.md` (as `get_assignment` shows it) plus the teacher's files, `my answer/` and `feedback/`. Tests, surveys and unknown kinds are listed as skipped, with their itslearning link.
+- The model picks the folder (the user's choice); default `~/Downloads/Educ8` (XDG download dir; the real home inside a snap). Guards: absolute paths only, never inside a hidden folder (`~/.ssh`, `~/.config`, …), file names from itslearning sanitised. Never overwrites: an identical file is reported "already there" (so re-running is a cheap sync), a different file with the same name gets a numbered name. Files are staged in a temporary folder first, so nothing half-written lands in the target.
+- Not read-only (it writes to the user's disk), not destructive, and it changes nothing in itslearning, so it isn't behind the write-actions switch. Sandboxes: the Flatpak got `--filesystem=xdg-download`, the snap's `educ8-mcp` the `home` plug; other folders need the unsandboxed `educ8-mcp`.
+- Live (2026-11-24): a real folder with files, a page and three assignments: 6 files, 3 MB, 12 s; the second run found all 6 "already there".
+
+### Messages, all lesson plans, marking read ✅ done 2026-11-24
+What the desktop app could do that the MCP server couldn't yet.
+- `list_conversations(maxConversations=30, unreadOnly)`: the instant-message conversations, newest activity first, with conversation ids, newest message, unread and whether the user can reply.
+- `read_conversation(conversationId, maxMessages=50)`: a conversation's messages, oldest first, with attachment names. It **never marks the conversation read**; that's a write tool.
+- `find_message_recipients(name)`: people the user may write to, with their person ids.
+- `list_course_plans(courseId, current=false)`: every lesson plan in the course's order (or only the ones running today) with dates, topic, description and material. `get_course_overview` only shows plans near today.
+- `whats_new` now shows each notification's id, for `mark_notifications_read`.
+- Write tools (only with write actions allowed; preview unless `confirm=true`): `send_message(text, conversationId? | personIds?)` replies or starts a conversation, refusing broadcast threads the user can't write in; `mark_conversations_read(conversationIds)`; `mark_notifications_read(notificationIds? | allUnread)`.
+- Live (2026-11-24, read tools only): 10 conversations listed, reading one left the unread count unchanged (1/1), 27 plans listed for a course.
+
 ### Schedule and "what's new" ✅ done 2026-11-19
 - `get_schedule(from?, days=7, courseId?)`: events by day in local time, with rooms and teachers from the timetable import (no detail calls needed).
 - `get_event(eventId)`: time, place, linked lesson plans with their description and **material** (planner + plan-name folder mapping), linked elements, and the itslearning link.

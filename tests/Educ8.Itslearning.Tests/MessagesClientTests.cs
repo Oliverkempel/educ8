@@ -10,8 +10,8 @@ public class MessagesClientTests
     public static string Message(long id, int thread, int by, string name, string text, string created = "2026-11-18T10:00:00Z") =>
         $$"""{"MessageId":{{id}},"InstantMessageThreadId":{{thread}},"Created":"{{created}}","CreatedBy":{{by}},"CreatedByName":"{{name}}","Text":"{{text}}","AttachmentUrl":null,"AttachmentName":null,"IsSystemMessage":false,"IsDeleted":false}""";
 
-    public static string Thread(int id, string name, string last, long lastRead, long sort, bool adminOnly = false, string type = "OneToOne") =>
-        $$"""{"InstantMessageThreadId":{{id}},"Name":"{{name}}","Type":"{{type}}","LastMessage":{{last}},"Participants":[{"PersonId":5,"FullName":"Test Student"},{"PersonId":9,"FullName":"Ann Teacher"}],"ParticipantsCount":2,"LastReadInstantMessageId":{{lastRead}},"SortIndex":{{sort}},"OnlyThreadAdminCanSendToThread":{{(adminOnly ? "true" : "false")}},"IsThreadAdministrator":false,"HasActiveParticipants":true,"IsBlocked":false}""";
+    public static string Thread(int id, string name, string last, long? lastRead, long sort, bool adminOnly = false, string type = "OneToOne") =>
+        $$"""{"InstantMessageThreadId":{{id}},"Name":"{{name}}","Type":"{{type}}","LastMessage":{{last}},"Participants":[{"PersonId":5,"FullName":"Test Student"},{"PersonId":9,"FullName":"Ann Teacher"}],"ParticipantsCount":2,"LastReadInstantMessageId":{{(lastRead?.ToString() ?? "null")}},"SortIndex":{{sort}},"OnlyThreadAdminCanSendToThread":{{(adminOnly ? "true" : "false")}},"IsThreadAdministrator":false,"HasActiveParticipants":true,"IsBlocked":false}""";
 
     [Fact]
     public async Task Threads_messages_and_unread_count()
@@ -103,5 +103,18 @@ public class MessagesClientTests
         Assert.Null(await client.TryDownloadSiteFileAsync(new Uri("https://school.itslearning.com/page"), dir, "x.pdf")); // a web page
         Assert.DoesNotContain(t.Http.Requests, r => r.PathAndQuery == "/file" || r.Authorization is not null && r.PathAndQuery.Contains("example.com"));
         Assert.Equal(2, t.Http.Requests.Count); // example.com was never requested
+    }
+
+    [Fact]
+    public async Task A_conversation_never_opened_has_no_last_read_message_and_is_unread()
+    {
+        using var t = new TestServices();
+        t.SignedIn();
+        t.Http.Respond = (_, _) => FakeItslearning.Json($$"""{"Threads":{"EntityArray":[{{Thread(4, "New", Message(40, 4, 9, "Ann Teacher", "Hello"), null, 950)}}],"Total":1},"HasMore":false}""");
+        using var sp = t.Build();
+
+        var thread = (await sp.GetRequiredService<ItslearningClient>().GetMessageThreadsAsync()).Threads.EntityArray.Single();
+        Assert.Null(thread.LastReadInstantMessageId);
+        Assert.True(thread.IsUnread);
     }
 }

@@ -53,8 +53,9 @@ public sealed class McpEndToEndTests : IAsyncLifetime
     {
         var tools = await _client.ListToolsAsync();
         Assert.Equal(
-            ["auth_status", "browse_course_materials", "get_assignment", "get_course_overview", "get_event", "get_schedule", "list_my_courses", "list_my_tasks", "login", "login_complete",
-             "read_assignment_file", "read_file", "read_material", "search_course_materials", "whats_new"],
+            ["auth_status", "browse_course_materials", "download_course_files", "find_message_recipients", "get_assignment", "get_course_overview", "get_event",
+             "get_schedule", "list_conversations", "list_course_plans", "list_my_courses", "list_my_tasks", "login", "login_complete",
+             "read_assignment_file", "read_conversation", "read_file", "read_material", "search_course_materials", "whats_new"],
             tools.Select(t => t.Name).Order());
         foreach (var name in new[] { "list_my_courses", "get_course_overview", "browse_course_materials", "search_course_materials", "read_material", "read_file",
                                      "list_my_tasks", "get_assignment", "read_assignment_file" })
@@ -66,7 +67,10 @@ public sealed class McpEndToEndTests : IAsyncLifetime
     {
         var tools = await _client.ListToolsAsync();
         Assert.DoesNotContain(tools, t => t.Name == "submit_assignment");
-        Assert.All(tools.Where(t => t.Name is not ("login" or "login_complete")), t => Assert.True(t.ProtocolTool.Annotations?.ReadOnlyHint, t.Name));
+        Assert.All(tools.Where(t => t.Name is not ("login" or "login_complete" or "download_course_files")), t => Assert.True(t.ProtocolTool.Annotations?.ReadOnlyHint, t.Name));
+        // The one exception: it saves files to the user's disk, but never changes itslearning or deletes anything.
+        var download = tools.Single(t => t.Name == "download_course_files").ProtocolTool.Annotations;
+        Assert.Equal((false, false), (download?.ReadOnlyHint, download?.DestructiveHint));
     }
 
     [Fact]

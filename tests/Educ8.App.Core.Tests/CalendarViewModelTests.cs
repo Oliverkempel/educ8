@@ -42,6 +42,25 @@ public class CalendarViewModelTests
         return h;
     }
 
+    [Theory]
+    [InlineData("en-US")] // a Sunday-first locale
+    [InlineData("en-GB")]
+    public void Weeks_start_on_monday_whatever_the_locale(string culture)
+    {
+        var before = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo(culture);
+            Assert.Equal(new DateOnly(2026, 11, 16), CalendarViewModel.StartOfWeek(new DateOnly(2026, 11, 16))); // Monday
+            Assert.Equal(new DateOnly(2026, 11, 16), CalendarViewModel.StartOfWeek(new DateOnly(2026, 11, 18)));
+            Assert.Equal(new DateOnly(2026, 11, 16), CalendarViewModel.StartOfWeek(new DateOnly(2026, 11, 22))); // Sunday
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = before;
+        }
+    }
+
     [Fact]
     public async Task Week_agenda_from_monday_with_events_per_day()
     {

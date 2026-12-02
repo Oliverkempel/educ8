@@ -18,6 +18,10 @@ public sealed class ItslearningClient(HttpClient http)
     public Task<Person> GetCurrentPersonAsync(CancellationToken ct = default) =>
         GetAsync<Person>("restapi/personal/person/v1", ct);
 
+    /// <summary>Basic information about another person (only people the user may look up under itslearning's e-safety rules).</summary>
+    public Task<Person> GetPersonAsync(int personId, CancellationToken ct = default) =>
+        GetAsync<Person>($"restapi/personal/person/{personId}/v1", ct);
+
     /// <summary>One page of the user's courses (v4: includes teachers, no task counts).</summary>
     public Task<EntityList<PersonCourse>> GetCoursesPageAsync(int pageIndex = 0, int pageSize = MaxPageSize, CancellationToken ct = default) =>
         GetAsync<EntityList<PersonCourse>>($"restapi/personal/courses/v4?PageIndex={pageIndex}&PageSize={Math.Clamp(pageSize, 1, MaxPageSize)}", ct);

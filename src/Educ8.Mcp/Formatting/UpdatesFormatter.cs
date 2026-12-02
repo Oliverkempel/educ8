@@ -26,6 +26,7 @@ internal static class UpdatesFormatter
                 var when = n.PublishedDate is { } d ? TimeFormat.Local(d, zone).ToString("ddd yyyy-MM-dd HH:mm", System.Globalization.CultureInfo.InvariantCulture) : "?";
                 sb.Append($"- {when} · {Markdown.Cell(n.Text)}");
                 if (!n.IsRead) sb.Append(" **(unread)**");
+                sb.Append($" · notification {n.NotificationId}");
                 if (n.ElementId is { } id) sb.Append($" · element {id} · read_material");
                 sb.Append('\n');
             }

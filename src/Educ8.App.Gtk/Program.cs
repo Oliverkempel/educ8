@@ -38,6 +38,7 @@ var openUrl = new GtkOpenUrl();
 var openFile = new GtkOpenFile();
 var pickFiles = new GtkPickFiles();
 var saveLocation = new GtkPickSaveLocation();
+var pickFolder = new GtkPickFolder();
 var services = new ServiceCollection();
 services.AddSingleton(typeof(ILogger<>), typeof(NullLogger<>));
 services.AddItslearning(options);
@@ -46,6 +47,7 @@ services.AddSingleton<IOpenUrl>(openUrl);
 services.AddSingleton<IOpenFile>(openFile);
 services.AddSingleton<IPickFiles>(pickFiles);
 services.AddSingleton<IPickSaveLocation>(saveLocation);
+services.AddSingleton<IPickFolder>(pickFolder);
 services.AddEduc8AppCore();
 using var provider = services.BuildServiceProvider();
 
@@ -92,7 +94,7 @@ app.OnActivate += (_, _) =>
     }
     var shell = provider.GetRequiredService<ShellViewModel>();
     main = new MainWindow(app, shell);
-    openUrl.Parent = openFile.Parent = pickFiles.Parent = saveLocation.Parent = main.Window;
+    openUrl.Parent = openFile.Parent = pickFiles.Parent = saveLocation.Parent = pickFolder.Parent = main.Window;
     main.Window.Present();
     _ = shell.InitializeAsync();
 

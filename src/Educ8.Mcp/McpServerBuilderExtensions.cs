@@ -92,9 +92,13 @@ public static class McpServerBuilderExtensions
 
     private static string? Shorten(string? text) => text is null ? null : text.Length <= 200 ? text : text[..200] + "…";
 
-    /// <summary>Tools that only read (static classes with [McpServerToolType]).</summary>
+    /// <summary>
+    /// Tools that don't change itslearning (static classes with [McpServerToolType]). All are read-only except
+    /// <see cref="DownloadTools"/>, which saves course material to the user's own disk.
+    /// </summary>
     internal static readonly IEnumerable<Type> ReadToolTypes =
-        [typeof(AuthTools), typeof(CourseTools), typeof(CourseContentTools), typeof(FileTools), typeof(AssignmentTools), typeof(ScheduleTools), typeof(UpdatesTools)];
+        [typeof(AuthTools), typeof(CourseTools), typeof(CourseContentTools), typeof(PlanTools), typeof(FileTools), typeof(AssignmentTools),
+         typeof(DownloadTools), typeof(ScheduleTools), typeof(UpdatesTools), typeof(MessageTools)];
 
     /// <summary>Tools that change things in itslearning. Only usable while <see cref="Educ8McpOptions.AllowWriteActions"/> is on.</summary>
     internal static readonly IEnumerable<Type> WriteToolTypes = [typeof(WriteTools)];

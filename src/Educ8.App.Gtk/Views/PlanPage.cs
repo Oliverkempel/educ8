@@ -32,6 +32,7 @@ internal static class PlanPage
 
         var material = Adw.PreferencesGroup.New();
         material.SetTitle(Escape(Strings.EventMaterial));
+        if (plan.DownloadSource is not null) material.SetHeaderSuffix(DownloadAll.Button(vm.Download, () => plan.DownloadSource));
         if (plan.EmptyText is not null) material.Add(Label(plan.EmptyText, "dim-label"));
         else
         {
@@ -55,7 +56,7 @@ internal static class PlanPage
 
         var toolbar = Adw.ToolbarView.New();
         toolbar.AddTopBar(header);
-        toolbar.SetContent(content);
+        DownloadAll.Attach(toolbar, content, vm.Download);
         return Adw.NavigationPage.New(toolbar, plan.Name);
     }
 }

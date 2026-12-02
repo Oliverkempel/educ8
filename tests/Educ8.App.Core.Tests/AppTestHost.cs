@@ -19,6 +19,7 @@ public sealed class AppTestHost : IDisposable
     public RecordingOpenFile OpenFile { get; } = new();
     public FakePickFiles PickFiles { get; } = new();
     public FakePickSaveLocation SaveLocation { get; } = new();
+    public FakePickFolder PickFolder { get; } = new();
     public FakeCourseFileSource Files { get; } = new();
     public string CacheDirectory { get; } = Path.Combine(Path.GetTempPath(), "educ8-tests", Guid.NewGuid().ToString("N"));
     public ServiceProvider Provider { get; }
@@ -31,6 +32,7 @@ public sealed class AppTestHost : IDisposable
         T.Services.AddSingleton<IOpenFile>(OpenFile);
         T.Services.AddSingleton<IPickFiles>(PickFiles);
         T.Services.AddSingleton<IPickSaveLocation>(SaveLocation);
+        T.Services.AddSingleton<IPickFolder>(PickFolder);
         T.Services.AddEduc8AppCore();
         // Registered after AddEduc8AppCore, so these win: no web downloads, and a throwaway cache folder.
         T.Services.AddSingleton<ICourseFileSource>(Files);
@@ -87,6 +89,19 @@ public sealed class FakePickSaveLocation : IPickSaveLocation
     {
         Suggested.Add(suggestedName);
         return Task.FromResult(Folder is null ? null : Path.Combine(Folder, suggestedName));
+    }
+}
+
+/// <summary>Returns <see cref="Folder"/> as the user's choice (null: cancelled).</summary>
+public sealed class FakePickFolder : IPickFolder
+{
+    public string? Folder { get; set; }
+    public int Asked { get; private set; }
+
+    public Task<string?> PickFolderAsync(string title, CancellationToken ct = default)
+    {
+        Asked++;
+        return Task.FromResult(Folder);
     }
 }
 
